@@ -15,12 +15,20 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController nikController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
+  late final TextEditingController nikController;
+  late final TextEditingController passwordController;
+  bool _mounted = true;
 
   bool _isLoading = false;
   bool _obscure = true;
   bool _remember = true;
+
+  @override
+  void initState() {
+    super.initState();
+    nikController = TextEditingController();
+    passwordController = TextEditingController();
+  }
 
   Future<void> loginAdmin() async {
     if (!_formKey.currentState!.validate()) return;
@@ -160,7 +168,11 @@ class _LoginPageState extends State<LoginPage> {
         );
       },
     );
-    nikControllerDialog.dispose();
+    // schedule disposal after frame to avoid disposing while the dialog widgets
+    // are still being torn down (prevents "used after dispose" race)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      nikControllerDialog.dispose();
+    });
 
     if (nik == null) return; // dibatalkan
 
@@ -218,8 +230,11 @@ class _LoginPageState extends State<LoginPage> {
           );
         },
       );
-      pCtrl.dispose();
-      cCtrl.dispose();
+      // schedule disposal after the dialog has fully been removed from the tree
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        pCtrl.dispose();
+        cCtrl.dispose();
+      });
 
       if (newPass == null) return; // dibatalkan
 
@@ -238,6 +253,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   void dispose() {
+    _mounted = false;
     nikController.dispose();
     passwordController.dispose();
     super.dispose();

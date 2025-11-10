@@ -20,7 +20,8 @@ android {
 
     defaultConfig {
         applicationId "com.example.stokop_barang"
-        minSdkVersion flutter.minSdkVersion
+        // firebase-auth requires minSdkVersion 23 or higher; set explicitly to 23
+        minSdkVersion 23
         targetSdk 35
         versionCode 1
         versionName "1.0"

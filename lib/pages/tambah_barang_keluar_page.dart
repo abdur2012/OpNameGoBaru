@@ -435,7 +435,7 @@ class _TambahBarangKeluarPageState extends State<TambahBarangKeluarPage> {
                                 // ambil data terpilih dari original list (atau firestore jika perlu)
                                 final selDoc = filtered.firstWhere(
                                   (d) => d.id == selectedId,
-                                  orElse: () => filtered.first,
+                                  orElse: () => filtered.first as QueryDocumentSnapshot<Map<String, dynamic>>,
                                 );
                                 final data =
                                     (selDoc.data() as Map<String, dynamic>?) ??

@@ -39,8 +39,11 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
     _statFuture = getStatistik();
   }
 
+  bool _mounted = true;
+
   @override
   void dispose() {
+    _mounted = false;
     _fadeController.dispose();
     super.dispose();
   }
@@ -302,7 +305,9 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                             ),
                             contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
                           ),
-                          onChanged: (value) => setState(() => _searchQuery = value.trim().toLowerCase()),
+                          onChanged: (value) {
+                            if (_mounted) setState(() => _searchQuery = value.trim().toLowerCase());
+                          },
                         ),
                       ),
                     ),
@@ -329,7 +334,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                               DropdownMenuItem(value: 'rusak', child: Text('Rusak')),
                             ],
                             onChanged: (val) {
-                              if (val != null) setState(() => _selectedStatus = val);
+                              if (val != null && _mounted) setState(() => _selectedStatus = val);
                             },
                           ),
                         ],
